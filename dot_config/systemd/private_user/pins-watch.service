@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly check of the infrastructure's pinned versions (terraform: make outdated)
+
+[Service]
+Type=oneshot
+Slice=agents.slice
+WorkingDirectory=%h/Work/terraform
+# A login shell, so gh and its login are on the PATH. Opens, updates or
+# closes one issue in crmne/terraform ("Pinned versions behind").
+ExecStart=/usr/bin/fish -l -c 'ansible/scripts/pins-watch.py'
