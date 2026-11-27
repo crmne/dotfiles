@@ -49,25 +49,31 @@
   container (`gpustack-<version>`, restart policy `no`) serves RubyLLM's
   `gpustack` specs on port 11444: `docker start` it before recording those
   cassettes and `docker stop` it after, so it doesn't hold GPU memory.
-- Use the machine: it has 24 cores, about 60 GB and an RTX 3090, and it is
-  meant to run at full load. There is no limit on how many jobs or subagents
-  run at once; the slices below and `agent-job` share it out by memory.
+- Use the fleet: this machine (24 cores, about 60 GB, an RTX 3090), the Mac
+  mini and the zenbook are scheduled by Takt (takt.now), and they are meant to
+  run at full load. There is no limit on how many jobs or subagents run at
+  once; Takt admits work by cores, memory and GPU across the machines.
 - Sessions (Claude Code, Codex, herdr and their subagents) run in
   `agents-sessions.slice`, whose first 16 GB the kernel protects. Everything
-  a session starts that does work runs in `agents-jobs.slice` through
-  `agent-job`, never inside the session: tests, CI, builds (`cargo build`,
-  Gradle, Xcode), evals, renders, dev servers (`bin/dev`, `rails s`, job
-  workers), headless browsers and Playwright scripts, emulators and
-  simulators. oomd kills a stalled job there, never the session that started
-  it, so a job inside a session takes the session down with it instead.
-- `agent-job [--mem SIZE] [--name NAME] -- <command>` waits until free memory
-  covers `--mem` (default 6G) plus headroom, then runs the command as a scope
-  of its own, with your environment and output. Give a realistic `--mem` for
-  big jobs (Chat with Work's CI about 14G, Android builds about 10G). For
-  something long-lived, background it and stop it by name when done
-  (`systemctl --user stop <name>-*.scope`); never leave one running after you
-  finish. A repository's own wrapper (Chat with Work's `bin/heavy`) goes
-  through `agent-job`.
+  a session starts that does work goes through Takt, never inside the
+  session: tests, CI, builds (`cargo build`, Gradle, Xcode), evals, renders,
+  dev servers (`bin/dev`, `rails s`, job workers), headless browsers and
+  Playwright scripts, emulators and simulators. Each job runs in a scope of
+  its own with its memory cap, so a runaway job is stopped, never the session
+  that started it.
+- `takt run [flags] -- <command>` waits its turn, runs the job and prints its
+  output (`takt submit` returns a job id at once; `takt wait`, `takt logs`,
+  `takt cancel <id>` follow it; the Takt MCP tools do the same). Give a
+  realistic `--mem` and `--cores` (Chat with Work's CI about 14G, Android
+  builds about 10G), `--feature local` for anything that needs this
+  machine's checkout or services, `--feature darwin` for Mac builds, and a
+  `--timeout` in seconds for anything over an hour or long-lived (default
+  3600). `--priority ship` is only for landing and releasing; everything else
+  stays `check`. `takt status` shows the fleet. If Takt's coordinator is
+  unreachable, `takt run` runs the job here under a scope with the same
+  memory cap and says so. A repository's own wrapper (Chat with Work's
+  `bin/heavy`) goes through Takt; `agent-job` is a deprecated shim that
+  forwards to `takt run`.
 - The Mac mini (`ssh carmines-mac-mini.local`, Apple Silicon, 10 cores,
   16 GB, macOS 27) is there to use as well: run and test Mac builds, run
   suites or builds there when this machine is busy, and try things on
