@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Lightweight once-a-minute sampler of load average and free/available memory
+# for chalk (local) and remote build machines over SSH.
+# Appends CSV rows to ~/.local/state/takt-measure/<host>.csv.
+# Skips unreachable machines without failing.
+set -uo pipefail
+
+STATE_DIR="${HOME}/.local/state/takt-measure"
+SSH_KEY="${HOME}/.ssh/chatwithwork-landing"
+mkdir -p "$STATE_DIR"
+
+TS="$(date '+%Y-%m-%dT%H:%M:%S%z')"
+
+append_row() {
+  local host="$1" row="$2"
+  local file="${STATE_DIR}/${host}.csv"
+  [ -n "$row" ] || return 0
+  if [ ! -f "$file" ]; then
+    printf 'timestamp,load1,load5,load15,mem_total_mb,mem_free_mb\n' > "$file"
+  fi
+  printf '%s,%s\n' "$TS" "$row" >> "$file"
+}
+
+sample_local_linux() {
+  awk '
+    NR == FNR { l1=$1; l5=$2; l15=$3; next }
+    $1 == "MemTotal:" { total=int($2 / 1024) }
+    $1 == "MemAvailable:" { avail=int($2 / 1024) }
+    END { if (total > 0) printf "%s,%s,%s,%d,%d\n", l1, l5, l15, total, avail }
+  ' /proc/loadavg /proc/meminfo
+}
+
+REMOTE_CMD='
+if [ "$(uname -s)" = "Darwin" ]; then
+  loads=$(sysctl -n vm.loadavg 2>/dev/null | tr -d "{}" | awk "{print \$1\",\"\$2\",\"\$3}")
+  total_bytes=$(sysctl -n hw.memsize 2>/dev/null || echo 0)
+  total_mb=$(( total_bytes / 1048576 ))
+  avail_mb=$(vm_stat 2>/dev/null | awk "
+    /page size of/ { gsub(/[^0-9]/, \"\", \$8); ps = \$8 }
+    /Pages free:/ { gsub(/[^0-9]/, \"\", \$3); f = \$3 }
+    /Pages inactive:/ { gsub(/[^0-9]/, \"\", \$3); i = \$3 }
+    /Pages speculative:/ { gsub(/[^0-9]/, \"\", \$3); s = \$3 }
+    /Pages purgeable:/ { gsub(/[^0-9]/, \"\", \$3); p = \$3 }
+    END { if (ps > 0) printf \"%d\", ((f + i + s + p) * ps) / 1048576 }
+  ")
+  [ -n "$loads" ] && [ "$total_mb" -gt 0 ] && printf "%s,%d,%d\n" "$loads" "$total_mb" "${avail_mb:-0}"
+else
+  awk "
+    NR == FNR { l1=\$1; l5=\$2; l15=\$3; next }
+    \$1 == \"MemTotal:\" { total=int(\$2 / 1024) }
+    \$1 == \"MemAvailable:\" { avail=int(\$2 / 1024) }
+    END { if (total > 0) printf \"%s,%s,%s,%d,%d\n\", l1, l5, l15, total, avail }
+  " /proc/loadavg /proc/meminfo
+fi
+'
+
+sample_remote() {
+  local name="$1" target="$2"
+  local out
+  out=$(timeout 8 ssh \
+    -o BatchMode=yes \
+    -o ConnectTimeout=3 \
+    -o ServerAliveInterval=3 \
+    -o ServerAliveCountMax=1 \
+    -o StrictHostKeyChecking=accept-new \
+    "$target" /bin/sh 2>/dev/null <<< "$REMOTE_CMD") || return 0
+  append_row "$name" "$out"
+}
+
+# Local host
+append_row "chalk" "$(sample_local_linux)"
+
+# Remote hosts in parallel so a sleeping machine never delays the others
+sample_remote "mac-mini" "carmine@carmines-mac-mini.local" &
+sample_remote "mba" "carmine@carmines-mba.local" &
+sample_remote "zenbook" "carmine@zenbook.local" &
+wait
+exit 0

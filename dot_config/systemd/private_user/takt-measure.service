@@ -1,0 +1,7 @@
+[Unit]
+Description=Sample load and free memory across build machines for Takt measurement
+
+[Service]
+Type=oneshot
+Slice=agents.slice
+ExecStart=%h/.local/bin/takt-measure-sample
