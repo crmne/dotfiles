@@ -4,7 +4,7 @@ function __agent_slice --description 'Run a coding agent in a scope of its own i
     # yields to the desktop. Each run gets a scope of its own, even when
     # started from inside another agent or a herdr already in the slice.
     # The jobs a session starts (tests, builds, servers, browsers) belong in
-    # agents-jobs.slice through agent-job, so a job that grows is killed
+    # Takt (takt run), each in a scope with its memory cap, so a job that grows is killed
     # instead of the session. Elsewhere (macOS, no systemd) it just runs.
     set -l properties
     while test (count $argv) -ge 2; and test "$argv[1]" = -p

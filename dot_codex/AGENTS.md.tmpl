@@ -71,9 +71,8 @@
   3600). `--priority ship` is only for landing and releasing; everything else
   stays `check`. `takt status` shows the fleet. If Takt's coordinator is
   unreachable, `takt run` runs the job here under a scope with the same
-  memory cap and says so. A repository's own wrapper (Chat with Work's
-  `bin/heavy`) goes through Takt; `agent-job` is a deprecated shim that
-  forwards to `takt run`.
+  memory cap and says so. Use `takt` directly: no wrapper scripts around
+  it in any repository, and `agent-job` is gone.
 - The Mac mini (`ssh carmines-mac-mini.local`, Apple Silicon, 10 cores,
   16 GB, macOS 27) is there to use as well: run and test Mac builds, run
   suites or builds there when this machine is busy, and try things on
