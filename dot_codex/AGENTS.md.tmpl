@@ -49,9 +49,10 @@
   container (`gpustack-<version>`, restart policy `no`) serves RubyLLM's
   `gpustack` specs on port 11444: `docker start` it before recording those
   cassettes and `docker stop` it after, so it doesn't hold GPU memory.
-- Use the fleet: this machine (24 cores, about 60 GB, an RTX 3090), the Mac
-  mini and the zenbook are scheduled by Takt (takt.now), and they are meant to
-  run at full load. There is no limit on how many jobs or subagents run at
+- Use the fleet: this machine (chalk, 24 cores, about 60 GB, no GPU), flow
+  (`flow.local`, 12 cores, 32 GB, the RTX 3090: GPU jobs and renders run
+  there), the Mac mini and the zenbook are scheduled by Takt (takt.now), and
+  they are meant to run at full load. There is no limit on how many jobs or subagents run at
   once; Takt admits work by cores, memory and GPU across the machines.
 - Sessions (Claude Code, Codex, herdr and their subagents) run in
   `agents-sessions.slice`, whose first 16 GB the kernel protects. Everything

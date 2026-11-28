@@ -64,3 +64,9 @@
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 	required = true
+# Chat with Work's checkouts sign with the landing queue's key on chalk
+# (see chatwithwork-landing). Last, so it wins over [user] and [gpg "ssh"].
+[includeIf "hasconfig:remote.*.url:https://github.com/crmne/chatwithwork.git"]
+	path = ~/.config/git/chatwithwork-landing
+[includeIf "hasconfig:remote.*.url:git@github.com:crmne/chatwithwork.git"]
+	path = ~/.config/git/chatwithwork-landing

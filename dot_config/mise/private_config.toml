@@ -1,9 +1,11 @@
 wrappers = { cargo = { command = "mbx", env = { MBX_CARGO_SHIM_MODE = "1" } } }
 [tools]
+antigravity-cli = { version = "latest", minimum_release_age = "0s", lazy = true, auto_update = "4h" }
 bun = "1.4.2"
 "github:openai/codex" = "latest"
 go = "latest"
 mr-boxington = "latest"
+node = "26.13.1"
 pipx = "latest"
 pnpm = "latest"
 ruby = "latest"
