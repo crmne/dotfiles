@@ -80,7 +80,16 @@ def capture(source, destination, config=None):
     for plugin_id in enabled_plugins(config):
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", plugin_id) or ".." in plugin_id:
             raise ValueError(f"Invalid plugin id: {plugin_id!r}")
-        directory = destination / ".config/omarchy/plugins" / plugin_id
+        plugins_dir = destination / ".config/omarchy/plugins"
+        directory = plugins_dir / plugin_id
+        if not directory.exists() and not directory.is_symlink() and plugins_dir.is_dir():
+            # A plugin folder can be named apart from its id: Superwhisper
+            # links superwhisper.panel in as superwhisper-panel.
+            for candidate in sorted(plugins_dir.iterdir()):
+                manifest = candidate / "manifest.json"
+                if manifest.is_file() and read_json(manifest).get("id") == plugin_id:
+                    directory = candidate
+                    break
         # A package can ship a plugin as a link into its own files (voxtype
         # links io.voxtype.settings into /usr/share/voxtype). The package
         # installs it, so there is no repository to record.

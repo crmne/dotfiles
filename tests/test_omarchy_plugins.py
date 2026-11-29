@@ -81,6 +81,16 @@ class CaptureTests(unittest.TestCase):
         write_json(self.shell, {"plugins": [{"id": "acme.shipped"}]})
         self.assertEqual(self.capture(), {})
 
+    def test_package_link_named_apart_from_its_id_is_skipped(self):
+        # Superwhisper links superwhisper.panel in as superwhisper-panel.
+        shipped = self.root / "opt/acme/omarchy-plugin/acme-panel"
+        write_json(shipped / "manifest.json", {"id": "acme.panel"})
+        plugins = self.destination / ".config/omarchy/plugins"
+        plugins.mkdir(parents=True)
+        (plugins / "acme-panel").symlink_to(shipped)
+        write_json(self.shell, {"plugins": [{"id": "acme.panel"}]})
+        self.assertEqual(self.capture(), {})
+
     def test_private_source_is_read(self):
         # chezmoi names the source private_shell.json for its 0600 mode.
         write_json(self.overrides, {"acme.widget": "https://github.com/acme/widget.git"})
