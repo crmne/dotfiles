@@ -62,8 +62,8 @@ Fish plugins come from Fisher. `~/.config/fish/fish_plugins` lists them
 `run_onchange_after_fisher-update.sh.tmpl` runs `fisher update` whenever the list
 changes, installing Fisher first on a new machine. The files those plugins
 install are not in this repository, so `fisher update` is never undone by an
-apply. Only personal fish files live here: `config.fish`, `conf.d/paths.fish`,
-`conf.d/elio.fish` and the agent wrappers.
+apply. Only personal fish files live here: `config.fish`, `conf.d/paths.fish`
+and the agent wrappers.
 
 On Omarchy machines, `~/.config/omarchy/shell.json` controls plugin enablement,
 widget positions, and widget settings. Both machines share one layout, but a

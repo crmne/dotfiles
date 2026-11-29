@@ -14,9 +14,35 @@
 .local/share/applications/icons/Chat with Work.png
 .local/share/applications/Disk Usage.desktop
 
-# Desktop monitor profiles chalk retired on 2026-11-07 for desktop-work.
-.config/hyprmoncfg/profiles/desktop-all.*
-.config/hyprmoncfg/profiles/desktop-gaming.*
-.config/hyprmoncfg/profiles/desktop-gaming-couch.*
-.config/hyprmoncfg/profiles/desktop-home.*
-.config/hyprmoncfg/profiles/desktop-tv-disabled.*
+# Web-app launchers no longer used. Claude Desktop comes from
+# `omarchy install ai claude`.
+.local/share/applications/Apple Music.desktop
+.local/share/applications/Claude.desktop
+.local/share/applications/DEGIRO.desktop
+.local/share/applications/Immich.desktop
+.local/share/applications/Nextcloud.desktop
+.local/share/applications/Telegram.desktop
+.local/share/applications/YouTube Music.desktop
+.local/share/applications/ncdu.desktop
+.local/share/applications/icons/Apple Music.png
+.local/share/applications/icons/Claude.png
+.local/share/applications/icons/DEGIRO.png
+.local/share/applications/icons/Immich.png
+.local/share/applications/icons/Nextcloud.png
+.local/share/applications/icons/Telegram.png
+.local/share/applications/icons/YouTube Music.png
+.local/share/applications/icons/ncdu.png
+
+# The Local Agent's drop-ins: chatwithwork-desktop's own cww.service carries
+# the sandbox settings, and the agent no longer joins agents.slice. Takt runs
+# jobs in a slice of its own, so agents-jobs.slice went too.
+.config/systemd/user/cww.service.d
+.config/systemd/user/agents-jobs.slice
+
+# elio's shell integration, and scripts nothing calls anymore.
+.config/fish/conf.d/elio.fish
+scripts/omarchy-is-power-on-ac
+scripts/omarchy-is-power-on-battery
+scripts/omarchy-theme-is-dark
+scripts/omarchy-setup-samba-client
+scripts/omarchy-windows-libvirt
