@@ -17,18 +17,36 @@ Library
 {{ end }}
 
 {{ if ne .chezmoi.os "linux" }}
+# The Omarchy desktop (Hyprland, the shell, launchers), systemd units and
+# the Linux-only scripts.
 .config/fontconfig
 .config/gws
-.config/systemd/user/agents.slice
-.config/systemd/user/tmp-sweep.*
-.config/systemd/user/worktree-sweep.*
-.local/bin/tmp-sweep
-.local/bin/worktree-sweep
+.config/hypr
+.config/omarchy
+.config/systemd
+.config/xdg-terminals.list
 .config/user-dirs.dirs
 .config/user-dirs.conf
+.local/bin/tmp-sweep
+.local/bin/worktree-sweep
+.local/share/agents-memory-low
+.local/share/applications
+.XCompose
+.Xresources
+scripts/libvirt-*
+scripts/nextcloud-link-folders
+scripts/resolve-*
 {{ end }}
 
 {{ if ne .chezmoi.hostname "chalk" }}
-# Refreshes the token for berlinrb.org's daily sync, which runs from ~/Code/berlinrb.org on chalk.
+# Jobs that run from chalk's checkouts: berlinrb.org's daily sync token, the
+# terraform pins check, Chat with Work's mutation testing and competitor
+# evals, and Takt's fleet sampler.
 .config/systemd/user/berlinrb-basecamp-token.*
+.config/systemd/user/pins-watch.*
+.config/systemd/user/chatwithwork-*
+.config/systemd/user/takt-measure.*
+.local/bin/takt-measure-sample
+# mbx keeps its cache on chalk's scratch disk.
+.config/mbx
 {{ end }}
