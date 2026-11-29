@@ -16,16 +16,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 capture = __import__("capture-omarchy-plugins")
 
 CHALK = 'eq .chezmoi.hostname "chalk"'
+ZENBOOK = 'eq .chezmoi.hostname "zenbook"'
 
 # (widget id, setting) -> template expression rendering that setting's JSON value.
 PER_MACHINE = {
-    # chalk shows its RTX 3090 and its two NVMe drives; other machines have
-    # one disk and an integrated GPU.
+    # chalk shows its GPU and its two NVMe drives, zenbook its one drive;
+    # other machines show no disks.
     ("crmne.omastats", "modules"):
         '{{ if ' + CHALK + ' }}"cpu,memory,network,gpu,disks"{{ else }}"cpu,memory,network,disks"{{ end }}',
     ("crmne.omastats", "barDisks"):
         '{{ if ' + CHALK + ' }}"nvme-Samsung_SSD_970_EVO_Plus_1TB_S4EWNF0M921645X:used,'
-        'nvme-KIOXIA-EXCERIA_G3_SSD_YFWKS0TJZ3TS:used"{{ else }}""{{ end }}',
+        'nvme-KIOXIA-EXCERIA_G3_SSD_YFWKS0TJZ3TS:used"'
+        '{{ else if ' + ZENBOOK + ' }}"nvme-MTFDKBA1T0QFM-1BD1AABGB_24264A3B463F:used"'
+        '{{ else }}""{{ end }}',
     # Google Calendar is signed in per machine (gws auth login).
     ("crmne.omacal", "googleEnabled"): '{{ ' + CHALK + ' }}',
 }

@@ -259,7 +259,8 @@ class ReAddShellJsonTests(unittest.TestCase):
                    "barDisks": "nvme-Micron:used", "barGpus": "discrete"}]}}}
 
     def render(self, text, host):
-        text = text.replace('eq .chezmoi.hostname "chalk"', "true" if host == "chalk" else "false")
+        for name in ("chalk", "zenbook"):
+            text = text.replace(f'eq .chezmoi.hostname "{name}"', "true" if host == name else "false")
         result = subprocess.run(["chezmoi", "execute-template"], input=text,
                                 capture_output=True, text=True, check=True)
         return json.loads(result.stdout)
@@ -274,7 +275,9 @@ class ReAddShellJsonTests(unittest.TestCase):
         self.assertEqual(self.widget(chalk, "crmne.omastats")["modules"], "cpu,memory,network,gpu,disks")
         self.assertEqual(self.widget(other, "crmne.omastats")["modules"], "cpu,memory,network,disks")
         self.assertIn("KIOXIA", self.widget(chalk, "crmne.omastats")["barDisks"])
-        self.assertEqual(self.widget(other, "crmne.omastats")["barDisks"], "")
+        self.assertIn("MTFDKBA1T0QFM", self.widget(other, "crmne.omastats")["barDisks"])
+        third = self.render(READD.template_for(json.loads(json.dumps(self.LIVE))), "other")
+        self.assertEqual(self.widget(third, "crmne.omastats")["barDisks"], "")
         self.assertIs(self.widget(chalk, "crmne.omacal")["googleEnabled"], True)
         self.assertIs(self.widget(other, "crmne.omacal")["googleEnabled"], False)
 

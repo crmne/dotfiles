@@ -1,6 +1,6 @@
 {
   "bar": {
-    "background": "none",
+    "background": "opaque",
     "layout": {
       "center": [
         {
@@ -43,20 +43,41 @@
           "id": "omarchy.tray"
         },
         {
+          "cities": [
+            {
+              "name": "Los Angeles",
+              "zone": "America/Los_Angeles"
+            },
+            {
+              "name": "New York",
+              "zone": "America/New_York"
+            },
+            {
+              "name": "London",
+              "zone": "Europe/London"
+            },
+            {
+              "name": "Dubai",
+              "zone": "Asia/Dubai"
+            },
+            {
+              "name": "Tokyo",
+              "zone": "Asia/Tokyo"
+            }
+          ],
+          "id": "omarchy.elsewhen"
+        },
+        {
           "id": "omarchy.keyboard-layout"
         },
         {
           "id": "crmne.moza"
         },
         {
-          "id": "crmne.mpris",
-          "showControls": false
-        },
-        {
           "id": "crmne.todoist"
         },
         {
-          "barDisks": {{ if eq .chezmoi.hostname "chalk" }}"nvme-Samsung_SSD_970_EVO_Plus_1TB_S4EWNF0M921645X:used,nvme-KIOXIA-EXCERIA_G3_SSD_YFWKS0TJZ3TS:used"{{ else }}""{{ end }},
+          "barDisks": {{ if eq .chezmoi.hostname "chalk" }}"nvme-Samsung_SSD_970_EVO_Plus_1TB_S4EWNF0M921645X:used,nvme-KIOXIA-EXCERIA_G3_SSD_YFWKS0TJZ3TS:used"{{ else if eq .chezmoi.hostname "zenbook" }}"nvme-MTFDKBA1T0QFM-1BD1AABGB_24264A3B463F:used"{{ else }}""{{ end }},
           "barGpus": "discrete",
           "barLabels": "text",
           "barSensors": "cpu",
@@ -108,9 +129,6 @@
         },
         {
           "id": "omarchy.network"
-        },
-        {
-          "id": "omarchy.mv7plus"
         },
         {
           "id": "omarchy.audio"
