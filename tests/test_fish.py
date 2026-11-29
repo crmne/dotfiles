@@ -17,6 +17,11 @@ class FisherTest(unittest.TestCase):
             SCRIPT.read_text(),
         )
 
+    def test_fisher_update_reruns_once_fish_is_installed(self):
+        # The first apply on a new machine can come before fish, when the
+        # script exits early and chezmoi records it as done.
+        self.assertIn('{{ lookPath "fish" }}', SCRIPT.read_text())
+
     def test_files_fisher_installs_are_not_pinned_here(self):
         # chezmoi would put an old copy back after every `fisher update`.
         pinned = [

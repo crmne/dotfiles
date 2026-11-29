@@ -1,8 +1,11 @@
 #!/bin/sh
 # Fisher installs and updates the fish plugins in fish_plugins (Fisher itself,
 # fzf.fish, fish-direnv and omafish), so chezmoi keeps only that list and
-# reruns this when it changes.
+# reruns this when it changes. It also reruns once fish is installed: on a
+# new machine the first apply can come before fish, when this exits early and
+# chezmoi would otherwise count it as done.
 # fish_plugins: {{ include "dot_config/private_fish/fish_plugins" | sha256sum }}
+# fish: {{ lookPath "fish" }}
 set -eu
 command -v fish >/dev/null 2>&1 || exit 0
 # Fisher reads plugin names from stdin when it isn't a terminal, so an

@@ -60,7 +60,7 @@ them, Inter and Geist don't. `omarchy font set` writes its own
 Fish plugins come from Fisher. `~/.config/fish/fish_plugins` lists them
 (Fisher itself, fzf.fish, fish-direnv and omafish), and
 `run_onchange_after_fisher-update.sh.tmpl` runs `fisher update` whenever the list
-changes, installing Fisher first on a new machine. The files those plugins
+changes or fish gets installed, installing Fisher first on a new machine. The files those plugins
 install are not in this repository, so `fisher update` is never undone by an
 apply. Only personal fish files live here: `config.fish`, `conf.d/paths.fish`
 and the agent wrappers.
