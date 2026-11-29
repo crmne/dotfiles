@@ -1,3 +1,2 @@
-# Lets Takt run this repository's tests (python3 -m unittest discover -s tests)
-# on any machine that has these tools; they render templates with chezmoi.
-requires = ["python3", "chezmoi", "git"]
+# Takt runs this repository's tests (python3 -m unittest discover -s tests)
+# in the Dockerfile's ci stage, on whichever Linux machine is free.

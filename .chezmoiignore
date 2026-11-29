@@ -5,6 +5,7 @@ renovate.json
 tools
 tests
 takt.toml
+Dockerfile
 
 {{ if ne .chezmoi.os "darwin" }}
 Library
