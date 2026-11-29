@@ -1,3 +1,8 @@
+{{- if eq .chezmoi.os "darwin" }}
+# colima writes this include back on every start; it reaches its Docker VM.
+Include ~/.colima/ssh_config
+
+{{ end -}}
 # Every host gets exactly one key from the 1Password agent: IdentityFile points
 # at the key's public half and IdentitiesOnly stops ssh offering the other
 # keys, which would trip MaxAuthTries and fail2ban on hosts late in the list.
