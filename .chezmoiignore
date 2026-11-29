@@ -4,6 +4,7 @@ renovate.json
 .gitattributes
 tools
 tests
+takt.toml
 
 {{ if ne .chezmoi.os "darwin" }}
 Library
