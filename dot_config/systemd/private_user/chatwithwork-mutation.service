@@ -1,9 +1,10 @@
 [Unit]
-Description=Weekly mutation testing of Chat with Work's main (bin/mutate-weekly)
+Description=Weekly mutation testing of Chat with Work's main via Takt (P3/idle)
 
 [Service]
 Type=oneshot
 Slice=takt.slice
 WorkingDirectory=%h/Work/chatwithwork
-# A login shell, so mise, Ruby and gh are on the PATH.
-ExecStart=/usr/bin/fish -l -c 'bin/mutate-weekly'
+# Runs through Takt at P3 (idle priority) so it yields to landings and tests,
+# and spreads across any eligible machine in the fleet.
+ExecStart=/usr/bin/fish -l -c 'takt run --priority P3 --cores 6 --mem 8G --timeout 14400 --name "Chat with Work: weekly mutation testing" -- bin/mutate-weekly'
