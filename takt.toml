@@ -1,7 +1,3 @@
-# Lets Takt run this repository's jobs on any machine in the fleet. The tests
-# (python3 -m unittest discover -s tests) render templates with chezmoi and
-# need nothing installed first.
-[prepare]
-command = "true"
-inputs = []
+# Lets Takt run this repository's tests (python3 -m unittest discover -s tests)
+# on any machine that has these tools; they render templates with chezmoi.
 requires = ["python3", "chezmoi", "git"]
