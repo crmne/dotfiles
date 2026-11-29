@@ -1,4 +1,4 @@
-{{- if eq .chezmoi.os "darwin" }}
+{{ if eq .chezmoi.os "darwin" -}}
 # colima writes this include back on every start; it reaches its Docker VM.
 Include ~/.colima/ssh_config
 
