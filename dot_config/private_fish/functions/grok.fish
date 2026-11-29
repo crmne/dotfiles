@@ -1,3 +1,3 @@
-function grok --wraps grok --description 'grok in agents.slice (see __agent_slice)'
-    __agent_slice grok $argv
+function grok --wraps grok --description 'grok in takt-agents.slice via takt agent'
+    takt agent --name grok -- (command -s grok) $argv
 end

@@ -3,5 +3,5 @@ Description=Remove what tests, browsers and tools left in /tmp a day ago (tmp-sw
 
 [Service]
 Type=oneshot
-Slice=agents.slice
+Slice=takt.slice
 ExecStart=%h/.local/bin/tmp-sweep

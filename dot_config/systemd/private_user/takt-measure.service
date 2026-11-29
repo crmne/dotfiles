@@ -3,5 +3,5 @@ Description=Sample load and free memory across build machines for Takt measureme
 
 [Service]
 Type=oneshot
-Slice=agents.slice
+Slice=takt.slice
 ExecStart=%h/.local/bin/takt-measure-sample

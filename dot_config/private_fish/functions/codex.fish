@@ -1,3 +1,3 @@
-function codex --wraps codex --description 'codex --yolo, in agents.slice (see __agent_slice)'
-    __agent_slice codex --yolo $argv
+function codex --wraps codex --description 'codex --yolo, in takt-agents.slice via takt agent'
+    takt agent --name codex -- (command -s codex) --yolo $argv
 end

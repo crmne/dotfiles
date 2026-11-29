@@ -1,3 +1,3 @@
-function copilot --wraps copilot --description 'copilot in agents.slice (see __agent_slice)'
-    __agent_slice copilot $argv
+function copilot --wraps copilot --description 'copilot in takt-agents.slice via takt agent'
+    takt agent --name copilot -- (command -s copilot) $argv
 end

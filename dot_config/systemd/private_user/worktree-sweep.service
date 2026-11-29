@@ -3,6 +3,6 @@ Description=Remove merged, clean git worktrees untouched for two weeks, then col
 
 [Service]
 Type=oneshot
-Slice=agents.slice
+Slice=takt.slice
 # A login shell, so mise's mbx and git's credentials are on the PATH.
 ExecStart=/usr/bin/fish -l -c '~/.local/bin/worktree-sweep'

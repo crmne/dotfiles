@@ -3,7 +3,7 @@ Description=Weekly check of the infrastructure's pinned versions (terraform: mak
 
 [Service]
 Type=oneshot
-Slice=agents.slice
+Slice=takt.slice
 WorkingDirectory=%h/Work/terraform
 # A login shell, so gh and its login are on the PATH. Opens, updates or
 # closes one issue in crmne/terraform ("Pinned versions behind").

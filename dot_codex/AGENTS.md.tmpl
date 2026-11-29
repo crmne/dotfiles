@@ -33,9 +33,11 @@
 
 # Processes
 
-- Each session runs in a systemd scope of its own (the fish wrappers for
-  `claude`, `codex` and the other agents), so running out of memory kills one
-  session, not herdr and every session with it.
+- Each session is protected by Takt (`takt agent` in the fish wrappers for
+  `claude`, `codex`, `herdr` and the other agents, or `takt protect --self` /
+  MCP `protect` for an already-running session), running in its own systemd
+  scope in `takt-agents.slice`, so running out of memory kills one session,
+  never herdr and every session with it.
 - Stop processes by exact PID you started, never `pkill -f`, `killall`, or a
   `pgrep -f` pattern, which also match your own shell and other sessions.
 - Never open URLs in the desktop browser (`open`, `xdg-open`); use headless
@@ -55,26 +57,29 @@
   there), the Mac mini and the zenbook are scheduled by Takt (takt.now), and
   they are meant to run at full load. There is no limit on how many jobs or subagents run at
   once; Takt admits work by cores, memory and GPU across the machines.
-- Sessions (Claude Code, Codex, herdr and their subagents) run in
-  `agents-sessions.slice`, whose first 16 GB the kernel protects. Everything
-  a session starts that does work goes through Takt, never inside the
-  session: tests, CI, builds (`cargo build`, Gradle, Xcode), evals, renders,
-  dev servers (`bin/dev`, `rails s`, job workers), headless browsers and
-  Playwright scripts, emulators and simulators. Each job runs in a scope of
-  its own with its memory cap, so a runaway job is stopped, never the session
-  that started it.
+- Takt protects both sessions and jobs under `takt.slice`: sessions (Claude
+  Code, Codex, Antigravity, herdr and their subagents) run in
+  `takt-agents.slice` (`MemoryLow` guaranteed, `oomd` avoid) and jobs run in
+  `takt-jobs.slice` (`oomd` kill), so jobs are always reclaimed and stopped
+  before sessions. Everything a session starts that does work goes through
+  Takt, never inside the session: tests, CI, builds (`cargo build`, Gradle,
+  Xcode), evals, renders, dev servers (`bin/dev`, `rails s`, job workers),
+  headless browsers and Playwright scripts, emulators and simulators. Each job
+  runs in a scope of its own with its memory cap, so a runaway job is stopped,
+  never the session that started it.
 - `takt run [flags] -- <command>` waits its turn, runs the job and prints its
   output (`takt submit` returns a job id at once; `takt wait`, `takt logs`,
-  `takt cancel <id>` follow it; the Takt MCP tools do the same). Give a
-  realistic `--mem` and `--cores` (Chat with Work's CI about 14G, Android
-  builds about 10G), `--feature local` for anything that needs this
-  machine's checkout or services, `--feature darwin` for Mac builds, and a
-  `--timeout` in seconds for anything over an hour or long-lived (default
-  3600). `--priority ship` is only for landing and releasing; everything else
-  stays `check`. `takt status` shows the fleet. If Takt's coordinator is
-  unreachable, `takt run` runs the job here under a scope with the same
-  memory cap and says so. Use `takt` directly: no wrapper scripts around
-  it in any repository, and `agent-job` is gone.
+  `takt cancel <id>` follow it; the Takt MCP tools do the same). Pass a clear
+  human `--name` (project and task), and a realistic `--mem` and `--cores` for
+  new jobs (or omit them for repeated jobs so Takt auto-sizes from history),
+  `--feature local` for anything that needs this machine's checkout or
+  services, `--feature darwin` for Mac builds, and a `--timeout` in seconds for
+  anything over an hour or long-lived (default 3600). Priority classes are `P0`
+  (landing/releasing), `P1` (default checks), `P2` (explore), `P3` (idle).
+  `takt status` shows the fleet; `takt doctor` checks required project tools.
+  If Takt's coordinator is unreachable, `takt run` runs the job here under a
+  scope with the same memory cap and says so. Use `takt` directly: no wrapper
+  scripts around it in any repository, and `agent-job` is gone.
 - The Mac mini (`ssh carmines-mac-mini.local`, Apple Silicon, 10 cores,
   16 GB, macOS 27) is there to use as well: run and test Mac builds, run
   suites or builds there when this machine is busy, and try things on

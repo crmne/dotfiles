@@ -33,11 +33,13 @@
 .local/share/applications/icons/YouTube Music.png
 .local/share/applications/icons/ncdu.png
 
-# The Local Agent's drop-ins: chatwithwork-desktop's own cww.service carries
-# the sandbox settings, and the agent no longer joins agents.slice. Takt runs
-# jobs in a slice of its own, so agents-jobs.slice went too.
+# Takt now owns session and job slices (takt protect -> takt.slice,
+# takt-agents.slice, takt-jobs.slice) and launches agents via `takt agent`.
 .config/systemd/user/cww.service.d
+.config/systemd/user/agents.slice
+.config/systemd/user/agents-sessions.slice
 .config/systemd/user/agents-jobs.slice
+.config/fish/functions/__agent_slice.fish
 
 # elio's shell integration, and scripts nothing calls anymore.
 .config/fish/conf.d/elio.fish

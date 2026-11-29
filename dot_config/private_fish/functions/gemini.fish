@@ -1,3 +1,3 @@
-function gemini --wraps gemini --description 'gemini in agents.slice (see __agent_slice)'
-    __agent_slice gemini $argv
+function gemini --wraps gemini --description 'gemini in takt-agents.slice via takt agent'
+    takt agent --name gemini -- (command -s gemini) $argv
 end
