@@ -30,7 +30,7 @@ o.bind("XF86Search", "Find files", "omarchy-shell shell toggle crmne.files")
 hl.unbind("SUPER + CTRL + X")
 hl.unbind("XF86AudioMicMute")
 hl.unbind("SHIFT + XF86AudioMicMute")
-o.bind("XF86AudioMicMute", "Toggle dictation", "voxtype record toggle")
+o.bind("XF86AudioMicMute", "Toggle dictation", "omarchy-dictation toggle")
 o.bind("SHIFT + XF86AudioMicMute", "Mute microphone", "omarchy-audio-input-mute", { locked = true })
 
 -- Moon key (QMK MAC_DND, NuPhy 0x7E16): notifications, night light with Shift.

@@ -1,0 +1,8 @@
+# Chat with Work's checkouts on chalk sign with the landing queue's key, so
+# agents' commits and bin/land's cherry-picks don't need Carmine's laptop
+# (crmne/chatwithwork, docs/security/tag-deploy-setup.md, step 13). The key
+# is in .kamal/commit-signers and is a signing key on his GitHub account.
+[user]
+	signingkey = ~/.config/chatwithwork-deploy/landing_signing.pub
+[gpg "ssh"]
+	program = ssh-keygen

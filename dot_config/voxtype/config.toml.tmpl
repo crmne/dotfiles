@@ -92,7 +92,7 @@ source = "mic"
 
 [osd]
 enabled = {{ if eq .chezmoi.os "darwin" }}false{{ else }}true{{ end }}
-frontend = "native"
+frontend = "auto"
 style = "default"
 layout = "compact"
 position = "bottom-center"
