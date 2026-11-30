@@ -72,9 +72,15 @@
   `takt cancel <id>` follow it; the Takt MCP tools do the same). Pass a clear
   human `--name` (project and task), and a realistic `--mem` and `--cores` for
   new jobs (or omit them for repeated jobs so Takt auto-sizes from history),
-  `--feature local` for anything that needs this machine's checkout or
-  services, `--feature darwin` for Mac builds, and a `--timeout` in seconds for
-  anything over an hour or long-lived (default 3600). Priority classes are `P0`
+  and a `--timeout` in seconds for anything over an hour or long-lived
+  (default 3600). Jobs run in the project's own image (its devcontainer or
+  Dockerfile) on whichever machine has room, with your uncommitted changes
+  included; pin nothing by default. Pass `--feature darwin` for macOS jobs
+  (a fresh macOS VM) and `--feature xcode` when they need Xcode or a
+  simulator. Never name a machine: jobs say what they need, not where to run.
+  Use `--here` only for jobs that need this machine's running services (a dev
+  server Carmine looks at, the local database, a browser against the local
+  app, attached devices). Priority classes are `P0`
   (landing/releasing), `P1` (default checks), `P2` (explore), `P3` (idle).
   `takt status` shows the fleet; `takt doctor` checks required project tools.
   If Takt's coordinator is unreachable, `takt run` runs the job here under a
@@ -110,32 +116,11 @@
   192.168.8.231) is fine to use over SSH, for example for work that needs
   real hardware plugged into it or Windows-only vendor software (MOZA Pit
   House). Leave apps he has open alone.
-- Windows VM: for isolated installs and tests, use the Windows 11 VM on the
-  NUC. Control it through SSH to `nuc.local` (`ssh nuc` doesn't resolve from the desktop):
-  `ssh nuc.local sudo -n /usr/local/sbin/windows11-test-vm start|status|address|display|shutdown`.
-  There is one VM: run `status` first, and if it's running, another agent is
-  using it, so wait or ask. Start refuses with less than 10 GiB free on the
-  NUC. Always `shutdown` when you're done, then check `status`.
-- Get into it over SSH through the NUC. Its address is fixed at
-  192.168.122.11 (`address` prints it). The login shell is PowerShell, so
-  pass PowerShell directly:
-  `ssh -o IdentitiesOnly=yes -i ~/.ssh/windows11-test-vm -J nuc.local vm-tester@192.168.122.11 '$PSVersionTable.PSVersion'`.
-  Copy files with `scp` using the same options. `IdentitiesOnly=yes` is
-  required, or the 1Password agent's other keys exhaust sshd's attempts.
-  Windows takes about a minute to boot after `start`, so retry SSH until it
-  answers.
-- Use the VM to install and run, not to build. The NUC is weak and also
-  runs Home Assistant, media and backups. Build Windows binaries in CI
-  (`windows-latest`) or by cross-compiling on the desktop, then copy the
-  artifact in with `scp` or download it inside Windows. Compile inside the
-  VM only when nothing else can produce the build, and say so first.
-- VNC is still there for the GUI: read the display number from `display`
-  (`:N` is TCP port 5900 + N), forward it with
-  `ssh -N -L 590N:127.0.0.1:590N nuc.local`, and drive it with `vncdo`.
-  Basic graphics only, with no GPU acceleration, camera or microphone, so it
-  can't prove GPU, video, call or low-latency audio behaviour. It's a 90-day
-  Enterprise evaluation. Recipe and details: Ansible role `windows11_vm` in
-  `~/Work/terraform`.
+- Windows: there is no Windows test VM for now. The NUC's was removed.
+  Cross-compile Windows builds in Linux images (`cargo-xwin`), and use the
+  Windows laptop (`ssh windows-box`) for work that needs real hardware or
+  Windows-only vendor software. Windows-native jobs will run in fresh VMs
+  through Takt; until then, say so when a change needs Windows testing.
 - macOS: the Mac mini, `ssh carmines-mac-mini.local` (Apple Silicon,
   macOS 27).
 
