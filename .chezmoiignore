@@ -41,10 +41,8 @@ scripts/resolve-*
 {{ end }}
 
 {{ if ne .chezmoi.hostname "chalk" }}
-# Jobs that run from chalk's checkouts: berlinrb.org's daily sync token, the
-# terraform pins check, Chat with Work's mutation testing and competitor
+# Jobs that run from chalk's checkouts: the terraform pins check, Chat with Work's mutation testing and competitor
 # evals, and Takt's fleet sampler.
-.config/systemd/user/berlinrb-basecamp-token.*
 .config/systemd/user/pins-watch.*
 .config/systemd/user/chatwithwork-*
 .config/systemd/user/takt-measure.*

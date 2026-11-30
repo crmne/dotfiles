@@ -48,3 +48,9 @@ scripts/omarchy-is-power-on-battery
 scripts/omarchy-theme-is-dark
 scripts/omarchy-setup-samba-client
 scripts/omarchy-windows-libvirt
+
+# Timers retired 2026-11-30: never enabled on chalk.
+.config/systemd/user/worktree-sweep.service
+.config/systemd/user/worktree-sweep.timer
+.config/systemd/user/berlinrb-basecamp-token.service
+.config/systemd/user/berlinrb-basecamp-token.timer
