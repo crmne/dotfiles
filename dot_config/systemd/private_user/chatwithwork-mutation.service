@@ -5,6 +5,5 @@ Description=Weekly mutation testing of Chat with Work's main via Takt (P3/idle)
 Type=oneshot
 Slice=takt.slice
 WorkingDirectory=%h/Work/chatwithwork
-# Runs through Takt at P3 (idle priority) so it yields to landings and tests,
-# and spreads across any eligible machine in the fleet.
-ExecStart=/usr/bin/fish -l -c 'takt run --priority P3 --cores 6 --mem 8G --timeout 14400 --name "Chat with Work: weekly mutation testing" -- bin/mutate-weekly'
+# Needs local Git history, Postgres and the GitHub CLI to report survivors.
+ExecStart=/usr/bin/fish -l -c 'takt run --here --priority P3 --cores 6 --mem 8G --timeout 14400 --name "Chat with Work: weekly mutation testing" -- env CHATWITHWORK_HEAVY_LOCK=takt PARALLEL_WORKERS=6 bin/mutate-weekly'

@@ -6,5 +6,5 @@ Type=oneshot
 Slice=takt.slice
 # A checkout of its own that follows origin/main, whatever the working one has checked out.
 WorkingDirectory=%h/Work/chatwithwork-nightly
-# Runs through Takt at P3 (idle priority) so it never competes with active landings or sessions.
-ExecStart=/usr/bin/fish -l -c 'git fetch --quiet origin main; and git checkout --quiet --detach origin/main; and takt run --priority P3 --cores 4 --mem 4G --timeout 7200 --name "Chat with Work: nightly competitor evals" -- bin/competitor-evals-nightly'
+# Use the local Git remote, Postgres, GitHub CLI and persistent benchmark history.
+ExecStart=/usr/bin/fish -l -c 'git fetch --quiet origin main; and git checkout --quiet --detach origin/main; and takt run --here --priority P3 --cores 4 --mem 4G --timeout 7200 --name "Chat with Work: nightly competitor evals" -- env CHATWITHWORK_HEAVY_LOCK=takt PARALLEL_WORKERS=4 bin/competitor-evals-nightly'
